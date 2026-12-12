@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<title>SALVAGE-9 — Космический сборщик | v0.1</title>
+<style>
+:root{--bg:#060e19;--panel:rgba(11,25,42,.89);--panel2:rgba(15,34,52,.92);--stroke:rgba(132,219,232,.18);--cyan:#71f0f3;--yellow:#ffce7a;--red:#fc777f;--green:#8ff3aa;--muted:#8da6b8;--text:#e5f5fb;--mono:Consolas,'Courier New',monospace}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#030915;color:var(--text);font-family:'Segoe UI',Tahoma,Arial,sans-serif}body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 49%,rgba(0,4,12,.47) 100%);z-index:1}#game{display:block;width:100vw;height:100vh;touch-action:none}#hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:22px 28px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}#hud.hidden{display:none}.topline,.bottomline{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.bottomline{align-items:flex-end}.brand{display:flex;align-items:center;gap:13px;min-width:255px}.emblem{width:45px;height:45px;display:grid;place-items:center;border:1px solid rgba(113,240,243,.55);background:rgba(10,35,48,.76);box-shadow:0 0 40px #3cbed81f;transform:rotate(45deg);border-radius:8px}.emblem span{transform:rotate(-45deg);font-size:24px;color:var(--cyan)}.brand-name{font-weight:1000;letter-spacing:3px;font-size:24px;line-height:1}.brand-name b{color:var(--yellow)}.brand-small{color:var(--muted);font:11px var(--mono);letter-spacing:1.3px;margin-top:8px}.mission{width:min(420px,36vw);padding:12px 17px 13px;border:1px solid var(--stroke);background:linear-gradient(110deg,rgba(9,29,46,.9),rgba(9,28,43,.54));clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%)}.micro{font:11px var(--mono);letter-spacing:1.5px;color:var(--cyan)}.mission h3{font-size:15px;margin:6px 0 4px;font-weight:700}.mission p{font-size:11px;line-height:1.35;color:var(--muted);margin:0}.rightinfo{display:flex;align-items:flex-start;gap:12px}.statcard{background:var(--panel);border:1px solid var(--stroke);padding:10px 14px;min-width:110px;text-align:right}.statcard .value{display:block;font:800 25px var(--mono);color:var(--yellow);letter-spacing:1px}.statcard .value em{font-size:11px;font-style:normal;color:var(--muted)}.statcard .title{font:10px var(--mono);color:var(--muted);letter-spacing:1px;margin-top:3px}.iconbtn{pointer-events:auto;color:var(--cyan);width:39px;height:39px;background:rgba(11,30,46,.86);border:1px solid var(--stroke);border-radius:6px;font-size:20px;cursor:pointer}.iconbtn:hover{background:rgba(24,64,80,.9);border-color:var(--cyan)}.shipstatus{background:linear-gradient(100deg,rgba(8,25,40,.94),rgba(8,25,40,.38));padding:15px 19px 14px;border-left:2px solid var(--cyan);min-width:245px;max-width:290px}.hud-label{font:11px var(--mono);letter-spacing:1.3px;color:var(--muted)}.meter-row{display:flex;align-items:center;gap:10px;margin-top:12px}.meter-row strong{width:62px;font:11px var(--mono)}.meter{height:7px;background:#1a3343;flex:1;overflow:hidden;border-radius:3px}.fill{height:100%;width:100%;transition:width .15s}.fill.hull{background:linear-gradient(90deg,#ef6b6f,#ffb281)}.fill.fuel{background:linear-gradient(90deg,#3b93bc,#65f1f5)}.meter-row span{width:45px;text-align:right;font:11px var(--mono);color:#b6d9e9}.ship-extra{color:var(--muted);font:11px var(--mono);margin-top:12px}.actions{align-self:flex-end;max-width:430px;padding:11px 17px 10px;background:var(--panel);border:1px solid var(--stroke);border-bottom:2px solid var(--cyan);text-align:center;min-height:57px}.actions b{color:var(--yellow)}.actions div{font:13px var(--mono)}.actions small{display:block;color:var(--muted);font:11px var(--mono);margin-top:5px}.radar-wrap{padding:11px;border:1px solid var(--stroke);background:var(--panel);width:180px}.radar-top{font:10px var(--mono);letter-spacing:1.3px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:5px}.radar-top span{color:var(--cyan)}#radar{display:block;width:156px;height:156px}.toolbar{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:3;color:#68869b;display:flex;gap:13px;font:10px var(--mono);pointer-events:none}.toolbar i{font-style:normal;color:#adc5d5}.toastbox{position:fixed;top:111px;right:28px;z-index:5;display:grid;gap:7px;max-width:min(420px,45vw);pointer-events:none}.toast{padding:11px 15px;background:#132e3ef2;border-left:3px solid var(--cyan);color:#e7fafb;font:13px var(--mono);box-shadow:0 10px 30px #0007;animation:rise .22s ease}.toast.warn{border-color:var(--yellow)}.toast.danger{border-color:var(--red)}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}#overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(2,8,18,.56),rgba(1,5,11,.87));backdrop-filter:blur(5px);padding:22px;overflow:auto}#overlay.hidden{display:none}.modal{width:min(840px,100%);background:linear-gradient(138deg,rgba(11,29,45,.97),rgba(5,15,27,.98));border:1px solid rgba(102,233,241,.32);box-shadow:0 12px 80px #000d, inset 0 0 50px #46f0ef0a;position:relative;padding:37px 44px 34px}.modal:before,.modal:after{content:'';position:absolute;width:18px;height:18px;border:2px solid var(--cyan)}.modal:before{left:-2px;top:-2px;border-right:0;border-bottom:0}.modal:after{right:-2px;bottom:-2px;border-left:0;border-top:0}.eyebrow{font:12px var(--mono);text-transform:uppercase;letter-spacing:3px;color:var(--cyan)}.hero-title{font-size:clamp(44px,7vw,87px);font-weight:1000;letter-spacing:-2px;line-height:1.04;margin:13px 0 8px}.hero-title span{color:var(--yellow);text-shadow:0 0 38px #f8ac452d}.tagline{font-size:20px;font-weight:300;color:#c8e8f5;margin:0 0 15px}.bodycopy{color:#a9c7d5;font-size:14px;line-height:1.65;max-width:700px}.sep{border:0;border-top:1px solid var(--stroke);margin:26px 0}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0}.control{padding:11px 12px;background:#142d3ca9;border:1px solid #314c5a;min-height:58px;font-size:12px;color:#bdd0db}.key{display:inline-block;border-radius:3px;border:1px solid #6e9aab;background:#071522;color:#f3fcff;font:12px var(--mono);padding:4px 6px;margin-right:6px;min-width:25px;text-align:center}.primary,.secondary,.smallbtn{background:var(--cyan);border:1px solid var(--cyan);color:#06212b;padding:14px 22px;font:700 13px var(--mono);letter-spacing:1px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.primary:hover{background:white;transform:translateY(-1px)}.secondary{background:transparent;color:var(--cyan);border-color:#45707e}.secondary:hover{background:#143748}.smallbtn{padding:9px 13px;font-size:11px}.primary:disabled,.secondary:disabled,.smallbtn:disabled{opacity:.4;cursor:not-allowed;transform:none}.price{color:var(--yellow);font:700 15px var(--mono)}.shopgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0}.shopitem{background:#102939;border:1px solid #315160;padding:16px;display:flex;flex-direction:column;gap:8px}.shophead{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:700}.shoptext{font-size:12px;color:var(--muted);min-height:33px}.shopbottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto}.pill{font:11px var(--mono);padding:5px 8px;border:1px solid #426271;color:#b9d8df;white-space:nowrap}.statsgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}.statbox{padding:12px;background:#0f2938;border-top:2px solid var(--cyan)}.statbox strong{display:block;font:700 24px var(--mono);color:var(--yellow)}.statbox span{font-size:11px;color:var(--muted)}.mapcanvas{display:block;background:#020d19;border:1px solid #3b6675;max-width:100%;height:auto;margin:18px 0}.note{color:#6d94aa;font:11px var(--mono);line-height:1.6}.missionprogress{margin:15px 0 8px;display:flex;gap:6px}.missionprogress span{height:5px;flex:1;background:#204051}.missionprogress span.done{background:var(--cyan)}.missionprogress span.active{background:var(--yellow);box-shadow:0 0 10px #ffc76e40}.margintop{margin-top:24px}.warning{color:var(--yellow)}.green{color:var(--green)}.red{color:var(--red)}.hidden{display:none!important}@media(max-width:900px){#hud{padding:14px}.brand{min-width:0}.brand-name{font-size:19px}.brand-small{font-size:9px}.emblem{height:35px;width:35px}.mission{width:32vw}.mission p{display:none}.statcard{padding:7px}.statcard .value{font-size:17px}.shipstatus{min-width:190px}.radar-wrap{width:136px;padding:6px}#radar{width:120px;height:120px}.actions{padding:9px}.toolbar{display:none}}@media(max-width:640px){.mission{display:none}.statcard:last-child{display:none}.modal{padding:26px 20px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.shopgrid{grid-template-columns:1fr}.statsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-wrap{display:none}.actions{max-width:45vw}.hero-title{font-size:48px}.topline{gap:5px}}
+
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Космическая аркада SALVAGE-9"></canvas>
+<div id="hud" class="hidden">
+  <div class="topline">
+    <div class="brand"><div class="emblem"><span>✦</span></div><div><div class="brand-name">SALVAGE<b>-9</b></div><div class="brand-small">КОМПЛЕКС ОРБИТА / 09</div></div></div>
+    <div class="mission"><div class="micro" id="missionTag">ЗАДАНИЕ</div><h3 id="missionTitle">Загрузка миссии...</h3><p id="missionInfo"></p><div class="missionprogress" id="missionProgress"></div></div>
+    <div class="rightinfo"><div class="statcard"><span class="value"><span id="credits">90</span> <em>₡</em></span><div class="title">БАЛАНС</div></div><div class="statcard"><span class="value" id="delivered">0/6</span><div class="title">ДОСТАВЛЕНО</div></div><button class="iconbtn" id="pauseBtn" title="Пауза / меню (Esc)">☰</button></div>
+  </div>
+  <div class="bottomline">
+    <div class="shipstatus"><div class="hud-label">SSV СКАТ · СОСТОЯНИЕ</div><div class="meter-row"><strong>КОРПУС</strong><div class="meter"><div class="fill hull" id="hullBar"></div></div><span id="hullText">100%</span></div><div class="meter-row"><strong>ТОПЛИВО</strong><div class="meter"><div class="fill fuel" id="fuelBar"></div></div><span id="fuelText">100%</span></div><div class="ship-extra" id="shipInfo">СКОРОСТЬ 0 · МАССА 1.0</div></div>
+    <div class="actions"><div id="actionText"><b>SPACE</b> — захват обломка</div><small id="actionDetails">WASD · SHIFT торможение · F импульс</small></div>
+    <div class="radar-wrap"><div class="radar-top">СКАНЕР <span id="radarRange">800 М</span></div><canvas id="radar" width="312" height="312"></canvas></div>
+  </div>
+</div>
+<div class="toolbar"><span><i>WASD</i> ДВИЖЕНИЕ</span><span><i>SPACE</i> ТРОС</span><span><i>E</i> БАЗА</span><span><i>F</i> ЭМИ</span><span><i>M</i> КАРТА</span><span><i>ESC</i> МЕНЮ</span></div>
+<div id="toastbox" class="toastbox" aria-live="polite"></div>
+<div id="overlay"></div>
+<input id="loadFile" class="hidden" type="file" accept=".json,application/json"/>
+<script>
+/* SALVAGE-9 v0.1 - deterministic model helpers. */
+(function(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.S9Core = api;
+})(typeof window !== 'undefined' ? window : null, function() {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const WORLD_LIMIT = 3600;
+  const MAX_LEVEL = 3;
+  const UPGRADE_COST = {engine: [170, 310, 490], tractor: [150, 290, 460], tank: [130, 260, 430], hull: [130, 260, 430]};
+  const SALVAGE_TYPES = [
+    {kind:'scrap', label:'Металлолом', price:95, radius:17, mass:1.5, color:'#dfaa72'},
+    {kind:'probe', label:'Научный зонд', price:160, radius:19, mass:2.0, color:'#65dce4'},
+    {kind:'cell', label:'Реакторная ячейка', price:225, radius:22, mass:2.8, color:'#ffc76e'}
+  ];
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi,n));
+  const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const rng = seed => {
+    let a = seed >>> 0;
+    return function() {
+      a += 0x6D2B79F5;
+      let t=a;
+      t=Math.imul(t^(t>>>15), t|1);
+      t^=t+Math.imul(t^(t>>>7), t|61);
+      return ((t^(t>>>14))>>>0)/4294967296;
+    };
+  };
+  function hashSeed(base, ix, iy) {
+    let n = (base ^ Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return (n ^ (n >>> 16)) >>> 0;
+  }
+  function stageFor(delivered, hasCore) {
+    if (delivered < 1) return 0;
+    if (delivered < 3) return 1;
+    if (!hasCore) return 2;
+    if (delivered < 6) return 3;
+    return 4;
+  }
+  const objectives = [
+    {tag:'ЗАДАНИЕ 01 / ПЕРВЫЙ РЕЙС', title:'Доставьте первый груз на базу', detail:'Подлетите к обломку, SPACE — захват, E — разгрузка у станции.'},
+    {tag:'ЗАДАНИЕ 02 / КАРАВАН', title:'Доставьте 3 груза', detail:'Буксируйте тяжёлые объекты; покупайте улучшения за кредиты.'},
+    {tag:'ЗАДАНИЕ 03 / ЧЁРНЫЙ ЯЩИК', title:'Найдите и доставьте DATA CORE', detail:'Сигнал зафиксирован в северо-восточном секторе карты.'},
+    {tag:'ЗАДАНИЕ 04 / КОНТРАКТ', title:'Доставьте всего 6 грузов', detail:'Завершите рейсы и возвращайтесь на базу для финального отчёта.'},
+    {tag:'ЭКСПЕДИЦИЯ ЗАВЕРШЕНА', title:'Контракт выполнен', detail:'Продолжайте свободную игру или начните новую экспедицию.'}
+  ];
+  function makeSector(seed, sx, sy, soldIds) {
+    const random = rng(hashSeed(seed,sx,sy));
+    const cargo = [], asteroids = [];
+    const x0 = sx * 620, y0 = sy * 620;
+    if (Math.abs(x0)>WORLD_LIMIT || Math.abs(y0)>WORLD_LIMIT) return {cargo, asteroids};
+    let items = 2 + Math.floor(random()*3);
+    if (sx===0 && sy===0) items=4;
+    for(let i=0;i<items;i++) {
+      const x=x0+65+random()*490, y=y0+65+random()*490;
+      if (Math.hypot(x,y)<265 || Math.hypot(x-1300,y+900)<120) continue;
+      const type=SALVAGE_TYPES[Math.floor(random()*SALVAGE_TYPES.length)];
+      const id=`${sx}:${sy}:c${i}`;
+      if (soldIds && soldIds.has(id)) continue;
+      cargo.push({id,kind:type.kind,label:type.label,price:type.price, r:type.radius,mass:type.mass,color:type.color,
+        x,y,vx:0,vy:0,angle:random()*TAU,spin:(random()-.5)*.35,integrity:100});
+    }
+    for(let i=0;i<2+Math.floor(random()*3);i++) {
+      const x=x0+30+random()*550,y=y0+30+random()*550;
+      if(Math.hypot(x,y)<270 || Math.hypot(x-1300,y+900)<160)continue;
+      asteroids.push({id:`${sx}:${sy}:a${i}`,x,y,r:21+random()*35,angle:random()*TAU,shape:Array.from({length:9},()=>.72+random()*.3)});
+    }
+    return {cargo, asteroids};
+  }
+  function ropePhysics(ship, cargo, dt, upgrades) {
+    if (!ship || !cargo) return {snapped:false, tension:0};
+    const dx=cargo.x-ship.x,dy=cargo.y-ship.y;
+    const d=Math.max(1,Math.hypot(dx,dy));
+    const rest=92+upgrades.tractor*7;
+    if(d>555) return {snapped:true,tension:0};
+    let tension=0;
+    if(d>rest) {
+      const ux=dx/d,uy=dy/d;
+      const vrel=(cargo.vx-ship.vx)*ux+(cargo.vy-ship.vy)*uy;
+      tension=clamp((d-rest)*5.6-vrel*2.0,0,1900);
+      const accel=tension/(cargo.mass*1.8);
+      cargo.vx-=ux*accel*dt;
+      cargo.vy-=uy*accel*dt;
+      ship.vx+=ux*tension*.085*dt;
+      ship.vy+=uy*tension*.085*dt;
+    }
+    return {snapped:false,tension};
+  }
+  function buyUpgrade(profile, key) {
+    if (!UPGRADE_COST[key]) return {ok:false,reason:'unknown'};
+    const level=clamp(Math.floor(profile.upgrades[key]||0),0,MAX_LEVEL);
+    if(level >= MAX_LEVEL) return {ok:false,reason:'max'};
+    const cost=UPGRADE_COST[key][level];
+    if(profile.credits < cost)return {ok:false,reason:'funds',cost};
+    profile.credits-=cost;
+    profile.upgrades[key]=level+1;
+    return {ok:true,cost,level:level+1};
+  }
+  function initialProfile() { return {credits:90, earned:0, delivered:0,hasCore:false, soldIds:[],upgrades:{engine:0,tractor:0,tank:0,hull:0}, victories:0}; }
+  function sanitizeSave(raw) {
+    if(!raw || raw.version !==1 || !raw.profile || typeof raw.seed!=='number')return null;
+    const p=initialProfile(), q=raw.profile;
+    for(const key of ['credits','earned','delivered','victories']) p[key]=clamp(Math.floor(Number(q[key])||0),0,100000000);
+    p.hasCore=q.hasCore===true;
+    if(Array.isArray(q.soldIds))p.soldIds=q.soldIds.filter(x=>typeof x==='string' && /^[\d-]+:[\d-]+:c\d+$|^BLACKBOX$|^INTRO-1$/.test(x)).slice(0,5000);
+    for(const key of Object.keys(p.upgrades))p.upgrades[key]=clamp(Math.floor(Number(q.upgrades?.[key])||0),0,MAX_LEVEL);
+    const src=raw.ship||{},ship={};
+    for(const [key,def,lo,hi] of [['x',170,-3500,3500],['y',220,-3500,3500],['vx',0,-500,500],['vy',0,-500,500],['a',-1,-100,100],['hull',100,1,190],['fuel',100,0,205]]) {
+      const n=Number(src[key]);ship[key]=Number.isFinite(n)?clamp(n,lo,hi):def;
+    }
+    return {version:1, seed:raw.seed>>>0,profile:p,ship,seconds:clamp(Number(raw.seconds)||0,0,1e8),attached:typeof raw.attached==='string'?raw.attached:null};
+  }
+  return {TAU,WORLD_LIMIT,MAX_LEVEL,UPGRADE_COST,SALVAGE_TYPES,clamp,dist,rng,hashSeed,stageFor,objectives,makeSector,ropePhysics,buyUpgrade,initialProfile,sanitizeSave};
+});
+
+</script>
+<script>
+/* SALVAGE-9 v0.1 — zero-dependency offline game, all graphics and sound original. */
+(() => {
+'use strict';
+const C=window.S9Core, $=id=>document.getElementById(id), TAU=Math.PI*2;
+const canvas=$('game'), g=canvas.getContext('2d',{alpha:false}), radar=$('radar'), rg=radar.getContext('2d');
+const overlay=$('overlay'), toastbox=$('toastbox');
+const SAVE_KEY='salvage9_v01_save', LIMIT=C.WORLD_LIMIT;
+let W=1280,H=720,DPR=1,last=0,accumulator=0,renderFrame=0,hudTime=0;
+const keys=new Set(); let game=null, currentSaved=null, audioEnabled=true;
+const audio={ctx:null,engine:null,gain:null,
+  init(){if(!audioEnabled)return;try{if(!this.ctx){this.ctx=new (window.AudioContext||window.webkitAudioContext)();const o=this.ctx.createOscillator(),f=this.ctx.createBiquadFilter(),v=this.ctx.createGain();o.type='sawtooth';o.frequency.value=57;f.type='lowpass';f.frequency.value=155;v.gain.value=0;o.connect(f);f.connect(v);v.connect(this.ctx.destination);o.start();this.engine=o;this.gain=v;}this.ctx.resume();}catch(_){audioEnabled=false;}},
+  hum(on,speed){if(!this.ctx||!this.gain)return;const t=this.ctx.currentTime;this.gain.gain.setTargetAtTime((on&&audioEnabled)?0.018:0,t,.06);this.engine.frequency.setTargetAtTime(48+speed*.13,t,.09);},
+  play(kind){if(!audioEnabled||!this.ctx)return;try{const t=this.ctx.currentTime,osc=this.ctx.createOscillator(),gain=this.ctx.createGain();const data={pickup:[490,780,.21,'sine'],drop:[360,140,.17,'triangle'],cash:[480,930,.36,'sine'],upgrade:[350,760,.35,'triangle'],pulse:[130,48,.55,'sawtooth'],shot:[540,115,.32,'sawtooth'],hit:[140,60,.27,'sawtooth'],alert:[710,370,.46,'square'],win:[360,900,.7,'triangle'],launch:[200,530,.48,'sine']}[kind]||[330,490,.16,'sine'];osc.type=data[3];osc.frequency.setValueAtTime(data[0],t);osc.frequency.exponentialRampToValueAtTime(Math.max(20,data[1]),t+data[2]);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.09,t+.016);gain.gain.exponentialRampToValueAtTime(.0001,t+data[2]);osc.connect(gain);gain.connect(this.ctx.destination);osc.start(t);osc.stop(t+data[2]+.03);}catch(_){}}
+};
+const htmlEscape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const assign=(id,value)=>{const e=$(id);if(e)e.textContent=value;};
+function notify(message,tone='info'){
+  const el=document.createElement('div');el.className='toast '+(tone==='info'?'':tone);el.textContent=message;toastbox.prepend(el);
+  while(toastbox.children.length>3)toastbox.lastElementChild.remove();setTimeout(()=>{if(el.isConnected)el.remove()},4700);
+}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);g.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);resize();
+function setMode(mode){if(game)game.mode=mode;overlay.classList.toggle('hidden',mode==='playing');$('hud').classList.toggle('hidden',mode==='title');audio.hum(false,0);}
+function loadLocal(){try{let data=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return C.sanitizeSave(data);}catch(_){return null;}}
+function saveGame(manual=false){if(!game)return false;const s=game;const record={version:1,seed:s.seed,profile:{...s.profile,soldIds:[...s.sold]},ship:{x:s.ship.x,y:s.ship.y,vx:s.ship.vx,vy:s.ship.vy,a:s.ship.a,hull:s.ship.hull,fuel:s.ship.fuel},seconds:s.seconds,attached:s.attached?s.attached.id:null};
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(record));currentSaved=C.sanitizeSave(record);if(manual)notify('Прогресс сохранён в браузере. Для резервной копии доступен экспорт JSON.');return true;}catch(_){if(manual)notify('Автосохранение недоступно — используйте «Экспорт JSON».','warn');return false;}}
+function exportGame(){if(!game)return;const s=game;const d={version:1,seed:s.seed,profile:{...s.profile,soldIds:[...s.sold]},ship:{...s.ship},seconds:s.seconds,attached:s.attached?s.attached.id:null};const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='SALVAGE9_SAVE.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Файл сохранения экспортирован.');}
+function initGame(data=null){const seed=data?data.seed:(Date.now()^((Math.random()*0xffffffff)|0))>>>0,p=data?data.profile:C.initialProfile();
+  const sh=data?data.ship:{};const maxHull=100+(p.upgrades.hull||0)*30,maxFuel=100+(p.upgrades.tank||0)*35;
+  game={mode:'playing',seed, profile:p,sold:new Set(p.soldIds||[]),sectors:new Set(),cargo:[],asteroids:[],drones:[],shots:[],particles:[],effects:[],seconds:data?.seconds||0,winAnnounced:!!(p.hasCore&&p.delivered>=6&&p.victories>0),
+    ship:{x:sh.x??140,y:sh.y??220,vx:sh.vx??0,vy:sh.vy??0,a:sh.a??-Math.PI/2,r:15,hull:C.clamp(sh.hull??maxHull,1,maxHull),fuel:C.clamp(sh.fuel??maxFuel,0,maxFuel),invuln:0},
+    attached:null,empCooldown:0,pulse:0,beamTension:0,camera:{x:sh.x??140,y:sh.y??220},lastHud:0,discoveredCore:false,starfield:createStars(seed),lastAutosave:0,dockToast:0,
+    blackbox:{id:'BLACKBOX',kind:'core',label:'Чёрный ящик DATA CORE',price:390,r:23,mass:3.1,color:'#d2a1ff',x:1320,y:-920,vx:0,vy:0,angle:0,spin:.22,integrity:100}
+  };
+  game.drones=[{x:900,y:-770,vx:0,vy:0,a:0,stun:0,fire:1.7,hp:60},{x:1510,y:-1160,vx:0,vy:0,a:1,stun:0,fire:3.0,hp:60},{x:-1550,y:900,vx:0,vy:0,a:0,stun:0,fire:4,hp:60}];
+  if(!p.hasCore && !game.sold.has('BLACKBOX'))game.cargo.push(game.blackbox);
+  if(!game.sold.has('INTRO-1'))game.cargo.push({id:'INTRO-1',kind:'scrap',label:'Стартовый лом',price:115,r:17,mass:1.35,color:'#ffbd75',x:226,y:200,vx:0,vy:0,angle:.42,spin:.10,integrity:100});
+  revealSectors();
+  if(data?.attached){let ob=game.cargo.find(c=>c.id===data.attached);if(ob){game.attached=ob;ob.x=game.ship.x-90*Math.cos(game.ship.a);ob.y=game.ship.y-90*Math.sin(game.ship.a);ob.vx=game.ship.vx;ob.vy=game.ship.vy;}}
+  setMode('playing');overlay.innerHTML='';$('hud').classList.remove('hidden');updateHUD();audio.init();audio.play('launch');
+  notify(data?'Сохранённая экспедиция загружена':'ЭКСПЕДИЦИЯ НАЧАТА · база отмечена на радаре');
+  if(C.stageFor(p.delivered,p.hasCore)===2)notify('Сигнал DATA CORE: X +1320, Y −920','warn');
+}
+function createStars(seed){const r=C.rng(seed^0x7eae7e);return Array.from({length:1350},()=>({x:(r()-.5)*11000,y:(r()-.5)*11000,r:.4+r()*1.6,tw:r()*TAU,bright:.22+r()*.75}));}
+function revealSectors(){const s=game,ship=s.ship,sx=Math.floor(ship.x/620),sy=Math.floor(ship.y/620);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+  const x=sx+dx,y=sy+dy,k=`${x},${y}`;if(s.sectors.has(k))continue;s.sectors.add(k);
+  const sector=C.makeSector(s.seed,x,y,s.sold);s.cargo.push(...sector.cargo);s.asteroids.push(...sector.asteroids);
+}}
+function intro(){currentSaved=loadLocal();setMode('title');
+overlay.innerHTML=`<div class="modal"><div class="eyebrow">КОСМИЧЕСКАЯ ПРОМЫШЛЕННАЯ КОМПАНИЯ · ПРОЕКТ 09</div><h1 class="hero-title">SALVAGE<span>-9</span></h1><div class="tagline">Работа начинается там, где заканчивается орбита.</div><p class="bodycopy">Пилотируйте сборщик SSV «СКАТ». Разыскивайте ценные обломки, захватывайте их магнитным тросом и доставляйте на станцию. Реальная инерция, физика буксировки, заработок, усовершенствования и опасный чёрный ящик. Выполните шесть рейсов и верните DATA CORE.</p><div class="controls"><div class="control"><span class="key">W</span><span class="key">S</span> Тяга / реверс</div><div class="control"><span class="key">A</span><span class="key">D</span> Поворот</div><div class="control"><span class="key">SHIFT</span> Тормоз</div><div class="control"><span class="key">SPACE</span> Захват / сброс</div><div class="control"><span class="key">E</span> Сдать груз / база</div><div class="control"><span class="key">F</span> ЭМИ · защита</div><div class="control"><span class="key">M</span> Карта сектора</div><div class="control"><span class="key">T</span> Аварийный возврат</div><div class="control"><span class="key">ESC</span> Пауза</div></div><div class="row"><button class="primary" data-act="new">НАЧАТЬ ЭКСПЕДИЦИЮ →</button>${currentSaved?'<button class="secondary" data-act="continue">ПРОДОЛЖИТЬ СОХРАНЕНИЕ</button>':''}<button class="secondary" data-act="import">ИМПОРТ JSON</button></div><p class="note margintop">Полностью автономно · Без сети и регистрации · Автосохранение на базе · Для Windows: Chrome / Edge / Firefox · v0.1.0</p></div>`;
+}
+function pauseMenu(){setMode('paused');overlay.innerHTML=`<div class="modal"><div class="eyebrow">ПАУЗА / БОРТОВОЕ МЕНЮ</div><h2 class="hero-title" style="font-size:48px">ЭКСПЕДИЦИЯ</h2><p class="bodycopy">Вы можете продолжить полёт, посмотреть полную карту, сохранить прогресс или настроить звук.</p><div class="row"><button class="primary" data-act="resume">ПРОДОЛЖИТЬ (ESC)</button><button class="secondary" data-act="map">КАРТА (M)</button><button class="secondary" data-act="save">СОХРАНИТЬ</button><button class="secondary" data-act="export">ЭКСПОРТ JSON</button><button class="secondary" data-act="import">ИМПОРТ JSON</button><button class="secondary" data-act="sound">ЗВУК ${audioEnabled?'ВКЛ':'ВЫКЛ'}</button><button class="secondary" data-act="fullscreen">ПОЛНЫЙ ЭКРАН</button><button class="secondary" data-act="help">УПРАВЛЕНИЕ</button></div><hr class="sep"/><p class="note">Прогресс сохраняется на базе автоматически и в полёте периодически. Работа с file:// может ограничивать localStorage в отдельных браузерах — используйте экспорт JSON для надёжной резервной копии.</p><button class="secondary" data-act="title">ГЛАВНОЕ МЕНЮ</button></div>`;}
+const descriptions={engine:['ДВИГАТЕЛИ','Больше ускорение, проще буксировать тяжёлые объекты.'],tractor:['ТЯГОВЫЙ ЛУЧ','Увеличивает дальность захвата и прочность троса.'],tank:['ТОПЛИВНЫЙ БАК','Увеличивает запас топлива для дальних рейсов.'],hull:['БРОНЯ','Укрепляет корпус, увеличивает максимальное здоровье.']};
+function dock(){if(!game)return;const s=game,ship=s.ship;if(s.attached&&Math.hypot(s.attached.x,s.attached.y)>340){notify('Сначала подтяните груз ближе к приёмной платформе станции','warn');return;}if(s.attached){const c=s.attached;s.profile.credits+=c.price;s.profile.earned+=c.price;s.profile.delivered++;if(c.kind==='core')s.profile.hasCore=true;s.sold.add(c.id);s.cargo=s.cargo.filter(o=>o!==c);s.attached=null;audio.play('cash');notify('ГРУЗ ПРИНЯТ · +'+c.price+' кредитов','info');const stage=C.stageFor(s.profile.delivered,s.profile.hasCore);if(stage===2)notify('Пеленг DATA CORE: сектор +1320, −920','warn');if(stage===4 && !s.winAnnounced){s.winAnnounced=true;s.profile.victories++;saveGame();showWin();return;}}
+  ship.vx=0;ship.vy=0;ship.fuel=100+s.profile.upgrades.tank*35;ship.hull=Math.min(100+s.profile.upgrades.hull*30,ship.hull+20);
+  saveGame();showDock();}
+function showDock(){const s=game,p=s.profile;setMode('docked');const detail=Object.keys(descriptions).map((k,i)=>{let lv=p.upgrades[k],cost=C.UPGRADE_COST[k][lv],max=lv>=3;return `<div class="shopitem"><div class="shophead"><span>${descriptions[k][0]}</span><span class="pill">LVL ${lv}/3</span></div><div class="shoptext">${descriptions[k][1]}</div><div class="shopbottom"><span class="price">${max?'МАКС':cost+' ₡'}</span><button class="smallbtn" data-act="buy:${k}" ${max||p.credits<cost?'disabled':''}>${i+1} · ${max?'УСТАНОВЛЕНО':'УЛУЧШИТЬ'}</button></div></div>`}).join('');
+  overlay.innerHTML=`<div class="modal"><div class="eyebrow">ОРБИТА-09 / ТОРГОВЫЙ ДОК · БЕЗОПАСНАЯ ЗОНА</div><div class="row" style="justify-content:space-between"><div><h2 style="font-size:34px;margin:9px 0 6px">Груз принят. Добро пожаловать.</h2><div class="bodycopy">${C.objectives[C.stageFor(p.delivered,p.hasCore)].title}</div></div><div class="statcard"><span class="value">${fmt(p.credits)} ₡</span><div class="title">ВАШ БАЛАНС</div></div></div><div class="statsgrid"><div class="statbox"><strong>${p.delivered}/6</strong><span>ГРУЗОВ</span></div><div class="statbox"><strong>${fmt(p.earned)}</strong><span>ЗАРАБОТАНО</span></div><div class="statbox"><strong>${Math.floor(s.seconds/60)}:${String(Math.floor(s.seconds%60)).padStart(2,'0')}</strong><span>ВРЕМЯ</span></div><div class="statbox"><strong>${p.hasCore?'ДА':'НЕТ'}</strong><span>DATA CORE</span></div></div><div class="micro">МАСТЕРСКАЯ / МОДЕРНИЗАЦИЯ КОРАБЛЯ</div><div class="shopgrid">${detail}</div><div class="row"><button class="primary" data-act="undock">ВЫЛЕТЕТЬ ИЗ ДОКА (E) →</button><button class="secondary" data-act="repair">РЕМОНТ: ${Math.ceil((100+p.upgrades.hull*30-s.ship.hull)*.85)} ₡</button><button class="secondary" data-act="save">СОХРАНИТЬ</button><button class="secondary" data-act="export">ЭКСПОРТ JSON</button></div><p class="note margintop">Док автоматически заправляет корабль и восстанавливает 20 прочности корпуса. Взаимодействие с базой: E при расстоянии до центра менее 155 м.</p></div>`;}
+function showWin(){setMode('win');const s=game,p=s.profile;audio.play('win');overlay.innerHTML=`<div class="modal"><div class="eyebrow green">КОНТРАКТ S9-006 · УСПЕШНО ЗАКРЫТ</div><h2 class="hero-title" style="font-size:59px">МИССИЯ <span>ВЫПОЛНЕНА</span></h2><p class="tagline">Чёрный ящик возвращён. Экипаж и данные спасены.</p><p class="bodycopy">Вы исследовали поле обломков, освоили буксировку, заработали на модернизацию и вернули DATA CORE. Это полный игровой цикл SALVAGE-9 v0.1 — теперь можно продолжить работу сборщика или начать новую экспедицию.</p><div class="statsgrid"><div class="statbox"><strong>${p.delivered}</strong><span>ДОСТАВЛЕНО</span></div><div class="statbox"><strong>${fmt(p.earned)} ₡</strong><span>ЗАРАБОТАНО</span></div><div class="statbox"><strong>${Math.floor(s.seconds/60)}:${String(Math.floor(s.seconds%60)).padStart(2,'0')}</strong><span>ВРЕМЯ</span></div><div class="statbox"><strong>${p.victories}</strong><span>ПОБЕД</span></div></div><div class="row"><button class="primary" data-act="endless">ПРОДОЛЖИТЬ СВОБОДНУЮ ИГРУ</button><button class="secondary" data-act="export">СОХРАНИТЬ РЕЗУЛЬТАТ JSON</button><button class="secondary" data-act="new">НОВАЯ ЭКСПЕДИЦИЯ</button></div></div>`;}
+function gameOver(){setMode('gameover');audio.play('hit');overlay.innerHTML=`<div class="modal"><div class="eyebrow red">СИГНАЛ SOS / КРИТИЧЕСКОЕ ПОВРЕЖДЕНИЕ</div><h2 class="hero-title" style="font-size:52px">КОРАБЛЬ <span>ПОТЕРЯН</span></h2><p class="bodycopy">Спасательный челнок готов забрать пилота. Груз останется в космосе, штраф за спасение — до 40 кредитов, накопленные достижения и модернизации сохраняются.</p><div class="row"><button class="primary" data-act="rescue">ВЫЗВАТЬ ЭВАКУАЦИЮ</button><button class="secondary" data-act="new">НАЧАТЬ ЗАНОВО</button></div></div>`;}
+function showHelp(){setMode('help');overlay.innerHTML=`<div class="modal"><div class="eyebrow">РУКОВОДСТВО ПИЛОТА</div><h2 style="font-size:35px">Управление кораблём</h2><div class="controls"><div class="control"><span class="key">W</span><span class="key">S</span> Вперёд / назад</div><div class="control"><span class="key">A</span><span class="key">D</span> Влево / вправо</div><div class="control"><span class="key">SHIFT</span> Торможение</div><div class="control"><span class="key">SPACE</span> Магнитный трос</div><div class="control"><span class="key">E</span> Сдача груза / выход из дока</div><div class="control"><span class="key">F</span> Электромагнитный импульс</div><div class="control"><span class="key">M</span> Стратегическая карта</div><div class="control"><span class="key">T</span> Аварийный возврат</div><div class="control"><span class="key">ESC</span> Пауза</div></div><p class="bodycopy">Физика инерционная. Чтобы захватить груз, сблизьтесь с ним до расстояния луча и нажмите Space. Двигайтесь плавно: трос передаёт усилие, а на большой скорости может оборваться. Вернитесь к станции в центре карты и нажмите E, чтобы продать находку. За кредиты улучшайте корабль.</p><div class="row"><button class="primary" data-act="resume">НАЗАД К ИГРЕ</button><button class="secondary" data-act="map">ПОКАЗАТЬ КАРТУ</button></div></div>`;}
+function showMap(){setMode('map');overlay.innerHTML=`<div class="modal"><div class="eyebrow">НАВИГАЦИОННАЯ СИСТЕМА / ПОЛНАЯ КАРТА</div><h2 style="font-size:29px;margin:10px 0">Сектор «ОРБИТА-9»</h2><canvas id="bigMap" width="750" height="415" class="mapcanvas"></canvas><div class="row"><span class="pill">✦ Голубой — корабль</span><span class="pill">◇ Жёлтый — база</span><span class="pill">● Оранжевый — груз</span><span class="pill">◆ Фиолетовый — DATA CORE</span></div><p class="bodycopy">Ориентируйтесь по координатам относительно базы. DATA CORE находится примерно в X +1320, Y −920. Исследованные секторы подсвечиваются на карте.</p><div class="row"><button class="primary" data-act="resume">ЗАКРЫТЬ (M)</button><button class="secondary" data-act="export">ЭКСПОРТ СОХРАНЕНИЯ</button></div></div>`;renderBigMap();}
+function rescue(){if(!game)return;const s=game,p=s.profile;p.credits=Math.max(0,p.credits-40);s.ship.x=145;s.ship.y=205;s.ship.vx=0;s.ship.vy=0;s.ship.a=-Math.PI/2;s.ship.hull=85+s.profile.upgrades.hull*30;s.ship.fuel=100+s.profile.upgrades.tank*35;s.ship.invuln=2;
+  if(s.attached){const c=s.attached;c.x=s.ship.x+260;c.y=s.ship.y+160;c.vx=c.vy=0;s.attached=null;}
+  for(const e of s.drones){if(C.dist(e,s.ship)<500){e.x+=700;e.y+=500;e.vx=e.vy=0;}}
+  s.camera.x=s.ship.x;s.camera.y=s.ship.y;setMode('playing');saveGame();notify('Спасение выполнено · −40 ₡ · груз отсоединён','warn');audio.play('launch');}
+function toggleAttach(){const s=game;if(!s||s.mode!=='playing')return;if(s.attached){let old=s.attached;s.attached=null;audio.play('drop');notify('Магнитный трос отключён');return;}
+ const maxRange=225+s.profile.upgrades.tractor*65;let candidates=s.cargo.filter(o=>C.dist(o,s.ship)<maxRange);candidates.sort((a,b)=>C.dist(a,s.ship)-C.dist(b,s.ship));
+ if(!candidates.length){audio.play('alert');notify('НЕТ ЦЕЛИ В РАДИУСЕ ТРОСА','warn');return;}
+ s.attached=candidates[0];audio.play('pickup');notify('ЗАХВАТ: '+s.attached.label+' · стоимость '+s.attached.price+' ₡');}
+function emp(){const s=game;if(!s||s.empCooldown>0){notify('ИМПУЛЬС ПЕРЕЗАРЯЖАЕТСЯ','warn');return;}if(s.ship.fuel<8){notify('Недостаточно топлива для импульса','warn');return;}s.ship.fuel-=8;s.empCooldown=9;s.pulse=1;audio.play('pulse');let count=0;
+ for(let i=s.shots.length-1;i>=0;i--){if(C.dist(s.ship,s.shots[i])<250)s.shots.splice(i,1)}
+ for(const e of s.drones)if(e.hp>0&&C.dist(e,s.ship)<280){e.stun=6;e.hp-=15;count++;if(e.hp<=0)explode(e.x,e.y,'#fc777f',28)}notify('ЭМИ: дронов обезврежено '+count);}
+function buy(key){if(!game||game.mode!=='docked')return;const p=game.profile,res=C.buyUpgrade(p,key);if(!res.ok){notify(res.reason==='funds'?'Недостаточно кредитов':'Улучшение недоступно','warn');return;}if(key==='hull')game.ship.hull+=30;if(key==='tank')game.ship.fuel+=35;audio.play('upgrade');saveGame();notify('МОДЕРНИЗАЦИЯ УСТАНОВЛЕНА · уровень '+res.level);showDock();}
+function repair(){let s=game,p=s.profile,max=100+p.upgrades.hull*30,cost=Math.ceil((max-s.ship.hull)*.85);if(cost<1){notify('Корпус исправен');return;}if(p.credits<cost){notify('Недостаточно кредитов на ремонт','warn');return;}p.credits-=cost;s.ship.hull=max;saveGame();showDock();audio.play('upgrade');notify('Корпус восстановлен');}
+function undock(){const s=game;setMode('playing');s.ship.x+=8;s.ship.vx+=Math.cos(s.ship.a)*12;s.ship.vy+=Math.sin(s.ship.a)*12;notify('Разрешение на вылет получено');audio.play('launch');}
+function handleAct(act){if(!act)return;if(act.startsWith('buy:'))return buy(act.slice(4));switch(act){
+case 'new':initGame();break;case 'continue':{const d=loadLocal();if(d)initGame(d);else{notify('Сохранение не найдено','warn');intro();}break;}
+case 'resume':setMode('playing');break;case 'undock':undock();break;case 'rescue':rescue();break;case 'map':showMap();break;
+case 'save':saveGame(true);break;case 'export':exportGame();break;case 'import':$('loadFile').click();break;
+case 'repair':repair();break;case 'sound':audioEnabled=!audioEnabled;if(audioEnabled)audio.init();pauseMenu();break;
+case 'fullscreen':{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});break;}
+case 'help':showHelp();break;case 'title':saveGame();intro();break;case 'endless':setMode('playing');notify('Свободная игра активна — добыча продолжает появляться.');break;
+}}
+overlay.addEventListener('click',e=>{let button=e.target.closest('[data-act]');if(button&&!button.disabled)handleAct(button.dataset.act)});
+$('pauseBtn').addEventListener('click',()=>{if(game?.mode==='playing')pauseMenu()});
+$('loadFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=C.sanitizeSave(JSON.parse(await file.text()));if(!data)throw new Error('Неверный формат или версия');initGame(data);saveGame();notify('Сохранение импортировано из файла');}catch(err){notify('Не удалось прочитать JSON: '+err.message,'danger')}e.target.value='';});
+window.addEventListener('keydown',e=>{
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ const code=e.code;if(!e.repeat) {
+  if(code==='Escape'){if(game?.mode==='playing')pauseMenu();else if(game&&['paused','map','help'].includes(game.mode))setMode('playing');}
+  if(code==='KeyM'){if(game?.mode==='playing')showMap();else if(game?.mode==='map')setMode('playing');}
+  if(game?.mode==='docked'&&code==='KeyE')undock();
+  else if(game?.mode==='playing'){
+   if(code==='Space')toggleAttach();if(code==='KeyF')emp();if(code==='KeyT')rescue();
+   if(code==='KeyE'){if(C.dist(game.ship,{x:0,y:0})<162){dock();}else{audio.play('alert');notify('Для разгрузки вернитесь к базе','warn');}}
+  }
+  if(game?.mode==='docked'&&['Digit1','Digit2','Digit3','Digit4'].includes(code))buy(['engine','tractor','tank','hull'][Number(code.slice(5))-1]);
+ }
+ keys.add(code);
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+function explode(x,y,color,num=20){if(!game)return;const r=C.rng(((x*123+y*321+game.seconds*1234)|0)>>>0);for(let i=0;i<num;i++){let a=r()*TAU,v=32+r()*210,l=.35+r()*.8;game.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:l,max:l,size:1+r()*3,color});}}
+function spark(x,y,color,n=2){if(!game)return;for(let i=0;i<n;i++){let a=Math.random()*TAU,life=.12+Math.random()*.35;game.particles.push({x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,life,max:life,size:1+Math.random()*2,color});}}
+function damage(amount,fromX,fromY){const s=game,sh=s.ship;if(sh.invuln>0||s.mode!=='playing')return;sh.hull=Math.max(0,sh.hull-amount);sh.invuln=.64;audio.play('hit');spark(sh.x,sh.y,'#ff9a6d',14);const a=Math.atan2(sh.y-fromY,sh.x-fromX);sh.vx+=Math.cos(a)*45;sh.vy+=Math.sin(a)*45;
+  if(sh.hull<=0){gameOver();notify('КОРПУС РАЗРУШЕН','danger');}else if(sh.hull<35)notify('ВНИМАНИЕ: критическая прочность корпуса','danger');}
+function update(dt){const s=game;if(!s||s.mode!=='playing')return;const sh=s.ship,p=s.profile,up=p.upgrades;
+ s.seconds+=dt;s.empCooldown=Math.max(0,s.empCooldown-dt);s.pulse=Math.max(0,s.pulse-dt*1.45);sh.invuln=Math.max(0,sh.invuln-dt);
+ const left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');
+ if(left)sh.a-=2.65*dt;if(right)sh.a+=2.65*dt;
+ const thrust=keys.has('KeyW')||keys.has('ArrowUp'),rev=keys.has('KeyS')||keys.has('ArrowDown'),brake=keys.has('ShiftLeft')||keys.has('ShiftRight');
+ let ax=0,ay=0,engineOn=false;
+ if(thrust&&sh.fuel>0){let power=240*(1+up.engine*.22);ax+=Math.cos(sh.a)*power;ay+=Math.sin(sh.a)*power;sh.fuel=Math.max(0,sh.fuel-2.1*dt);engineOn=true;}
+ if(rev&&sh.fuel>0){ax-=Math.cos(sh.a)*112;ay-=Math.sin(sh.a)*112;sh.fuel=Math.max(0,sh.fuel-1.05*dt);engineOn=true;}
+ sh.vx+=ax*dt;sh.vy+=ay*dt;
+ const drag=Math.exp(-(brake?3.35:.09)*dt);sh.vx*=drag;sh.vy*=drag;
+ if(brake&&Math.hypot(sh.vx,sh.vy)>30&&Math.random()<dt*28)spark(sh.x-18*Math.cos(sh.a),sh.y-18*Math.sin(sh.a),'#73e7e9');
+ const maxSpeed=315+up.engine*27,spd=Math.hypot(sh.vx,sh.vy);if(spd>maxSpeed){sh.vx*=maxSpeed/spd;sh.vy*=maxSpeed/spd;}
+ if(engineOn&&Math.random()<dt*90){let offset=(Math.random()-.5)*10,a=sh.a+Math.PI;let x=sh.x-Math.cos(sh.a)*18+Math.cos(sh.a+Math.PI/2)*offset,y=sh.y-Math.sin(sh.a)*18+Math.sin(sh.a+Math.PI/2)*offset;const l=.16+Math.random()*.34;s.particles.push({x,y,vx:sh.vx+Math.cos(a)*(110+Math.random()*120),vy:sh.vy+Math.sin(a)*(110+Math.random()*120),life:l,max:l,size:2+Math.random()*2,color:Math.random()<.5?'#6ee7ff':'#ffbd6b'});}
+ audio.hum(engineOn,Math.hypot(sh.vx,sh.vy));
+ if(s.attached){const rp=C.ropePhysics(sh,s.attached,dt,up);s.beamTension=rp.tension;if(rp.snapped){s.attached=null;audio.play('alert');notify('ПЕРЕГРУЗКА ТРОСА · захват потерян!','warn');}}
+ sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
+ if(Math.abs(sh.x)>LIMIT){sh.x=C.clamp(sh.x,-LIMIT,LIMIT);sh.vx*=-.4;damage(4,sh.x-sh.vx,sh.y);}
+ if(Math.abs(sh.y)>LIMIT){sh.y=C.clamp(sh.y,-LIMIT,LIMIT);sh.vy*=-.4;damage(4,sh.x,sh.y-sh.vy);}
+ for(const c of s.cargo){c.vx*=Math.exp(-.22*dt);c.vy*=Math.exp(-.22*dt);c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle+=c.spin*dt;}
+ revealSectors();
+ for(const asteroid of s.asteroids){if(Math.abs(asteroid.x-sh.x)>160||Math.abs(asteroid.y-sh.y)>160)continue;let dx=sh.x-asteroid.x,dy=sh.y-asteroid.y,d=Math.hypot(dx,dy),minD=sh.r+asteroid.r*.87;if(d<minD){let ux=dx/(d||1),uy=dy/(d||1),penetration=minD-d;sh.x+=ux*(penetration+1);sh.y+=uy*(penetration+1);let impact=Math.abs(sh.vx*ux+sh.vy*uy);if(impact>18)damage(Math.ceil(Math.min(28,impact*.11)),asteroid.x,asteroid.y);let projection=sh.vx*ux+sh.vy*uy;if(projection<0){sh.vx-=projection*1.43*ux;sh.vy-=projection*1.43*uy;}}}
+ for(const e of s.drones){if(e.hp<=0)continue;e.stun=Math.max(0,e.stun-dt);e.fire-=dt;const d=C.dist(e,sh),nearBase=Math.hypot(e.x,e.y)<260;
+  if(e.stun<=0&&d<700&&!nearBase){const angle=Math.atan2(sh.y-e.y,sh.x-e.x);e.a=angle;const f=(d>220?73:-35);e.vx+=Math.cos(angle)*f*dt;e.vy+=Math.sin(angle)*f*dt;
+    if(d<530&&e.fire<=0){const speed=260;e.fire=2.1+Math.random()*1.1;s.shots.push({x:e.x+Math.cos(angle)*19,y:e.y+Math.sin(angle)*19,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:3});audio.play('shot');}}
+  else{e.a+=dt*.22; e.vx*=Math.exp(-dt*1.4);e.vy*=Math.exp(-dt*1.4);}
+  const speed=Math.hypot(e.vx,e.vy);if(speed>155){e.vx*=155/speed;e.vy*=155/speed;}
+  e.x+=e.vx*dt;e.y+=e.vy*dt;
+  if(C.dist(e,sh)<sh.r+19&&e.stun<=0){damage(9,e.x,e.y);e.vx-=Math.cos(e.a)*95;e.vy-=Math.sin(e.a)*95;}
+ }
+ for(let i=s.shots.length-1;i>=0;i--){let b=s.shots[i];b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.life<=0){s.shots.splice(i,1);continue;}if(C.dist(b,sh)<sh.r+6){damage(8,b.x,b.y);s.shots.splice(i,1);}}
+ for(let i=s.particles.length-1;i>=0;i--){let q=s.particles[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.exp(-2.1*dt);q.vy*=Math.exp(-2.1*dt);if(q.life<=0)s.particles.splice(i,1);}
+ if(s.particles.length>850)s.particles.splice(0,s.particles.length-850);
+ const targetX=sh.x+sh.vx*.27,targetY=sh.y+sh.vy*.27,k=1-Math.exp(-5.8*dt);s.camera.x+=(targetX-s.camera.x)*k;s.camera.y+=(targetY-s.camera.y)*k;
+ if(s.seconds-s.lastAutosave>29){s.lastAutosave=s.seconds;saveGame();}
+ if(Math.hypot(sh.x,sh.y)<158&&s.attached&&s.dockToast<=0){notify('БАЗА В РАДИУСЕ · E — продать груз');s.dockToast=5;}s.dockToast=Math.max(0,s.dockToast-dt);
+}
+function updateHUD(){if(!game)return;const s=game,p=s.profile,sh=s.ship,stage=C.stageFor(p.delivered,p.hasCore),obj=C.objectives[stage];
+ assign('missionTag',obj.tag);assign('missionTitle',obj.title);assign('missionInfo',obj.detail);
+ $('missionProgress').innerHTML=Array.from({length:4},(_,i)=>`<span class="${stage>i?'done':stage===i?'active':''}"></span>`).join('');
+ assign('credits',fmt(p.credits));assign('delivered',p.delivered+'/6');
+ const maxHull=100+p.upgrades.hull*30,maxFuel=100+p.upgrades.tank*35;
+ $('hullBar').style.width=100*(sh.hull/maxHull)+'%';$('fuelBar').style.width=100*(sh.fuel/maxFuel)+'%';
+ assign('hullText',Math.round(sh.hull)+'/'+maxHull);assign('fuelText',Math.round(sh.fuel)+'/'+maxFuel);
+ assign('shipInfo','СКОРОСТЬ '+Math.round(Math.hypot(sh.vx,sh.vy))+' м/с · ТРОС '+(s.attached?s.attached.mass.toFixed(1)+' т':'—'));
+ let nearest=null,range=225+p.upgrades.tractor*65;for(const c of s.cargo){let d=C.dist(c,sh);if(d<range&&(nearest===null||d<nearest.d))nearest={c,d};}
+ const nearBase=Math.hypot(sh.x,sh.y)<162;
+ if(nearBase){$('actionText').innerHTML='<b>E</b> — '+(s.attached?'СДАТЬ ГРУЗ · +'+s.attached.price+' ₡':'ОТКРЫТЬ ТОРГОВЫЙ ДОК');}
+ else if(s.attached){$('actionText').innerHTML='<b>БУКСИРОВКА</b> · '+htmlEscape(s.attached.label)+' <b>SPACE</b> — отпустить';}
+ else if(nearest){$('actionText').innerHTML='<b>SPACE</b> — захватить: '+htmlEscape(nearest.c.label);}
+ else{$('actionText').innerHTML='<b>SPACE</b> — захват обломка';}
+ const baseDist=Math.round(Math.hypot(sh.x,sh.y));assign('actionDetails','БАЗА '+baseDist+' м · F ЭМИ '+(s.empCooldown>0?Math.ceil(s.empCooldown)+'с':'ГОТОВ')+' · M КАРТА · T СПАСЕНИЕ');
+ drawRadar();}
+function drawRadar(){if(!game)return;const s=game,sh=s.ship,w=156,h=156,cx=w/2,cy=h/2,range=900;rg.setTransform(2,0,0,2,0,0);rg.clearRect(0,0,w,h);rg.fillStyle='#03131c';rg.fillRect(0,0,w,h);
+ rg.strokeStyle='#1b4a58';rg.lineWidth=.7;for(const r of [24,48,72]){rg.beginPath();rg.arc(cx,cy,r,0,TAU);rg.stroke();}
+ rg.beginPath();rg.moveTo(cx,5);rg.lineTo(cx,h-5);rg.moveTo(5,cy);rg.lineTo(w-5,cy);rg.stroke();
+ const pos=o=>({x:cx+(o.x-sh.x)*70/range,y:cy+(o.y-sh.y)*70/range});
+ const point=(o,color,r)=>{const q=pos(o);if(Math.hypot(q.x-cx,q.y-cy)>72)return;rg.fillStyle=color;rg.beginPath();rg.arc(q.x,q.y,r,0,TAU);rg.fill();};
+ point({x:0,y:0},'#ffcf78',4);for(const c of s.cargo)if(c!==s.attached)point(c,c.kind==='core'?'#d9a1ff':'#d59967',2.1);for(const d of s.drones)if(d.hp>0)point(d,'#fc6876',2.8);
+ rg.save();rg.translate(cx,cy);rg.rotate(sh.a+Math.PI/2);rg.fillStyle='#77ecf4';rg.beginPath();rg.moveTo(0,-8);rg.lineTo(-5,5);rg.lineTo(0,2);rg.lineTo(5,5);rg.closePath();rg.fill();rg.restore();
+ rg.strokeStyle='#66bdc5';rg.strokeRect(.5,.5,w-1,h-1);}
+function renderBigMap(){const cv=$('bigMap');if(!cv||!game)return;const cx=cv.getContext('2d'),s=game,scale=.054,ox=cv.width/2,oy=cv.height/2;
+ cx.fillStyle='#041320';cx.fillRect(0,0,cv.width,cv.height);cx.strokeStyle='#183a4a';cx.lineWidth=1;
+ for(let x=-3600;x<=3600;x+=620){cx.beginPath();cx.moveTo(ox+x*scale,0);cx.lineTo(ox+x*scale,cv.height);cx.stroke()}
+ for(let y=-3600;y<=3600;y+=620){cx.beginPath();cx.moveTo(0,oy+y*scale);cx.lineTo(cv.width,oy+y*scale);cx.stroke()}
+ for(const key of s.sectors){const [ix,iy]=key.split(',').map(Number);cx.fillStyle='#22526444';cx.fillRect(ox+ix*620*scale,oy+iy*620*scale,620*scale,620*scale)}
+ const dot=(a,color,r)=>{cx.fillStyle=color;cx.beginPath();cx.arc(ox+a.x*scale,oy+a.y*scale,r,0,TAU);cx.fill();};
+ for(const a of s.asteroids)dot(a,'#5b7079',1.2);for(const c of s.cargo)dot(c,c.kind==='core'?'#cb87fa':'#e2a965',2.6);
+ for(const d of s.drones)if(d.hp>0)dot(d,'#ff626b',3);
+ dot({x:0,y:0},'#ffd079',7);cx.fillStyle='#ffd079';cx.font='12px monospace';cx.fillText('BASE / 09',ox+11,oy-10);
+ dot(s.ship,'#68f1ff',5);cx.fillStyle='#a7edf8';cx.fillText('SSV СКАТ',ox+s.ship.x*scale+10,oy+s.ship.y*scale-10);
+ cx.fillStyle='#91bacb';cx.font='12px monospace';cx.fillText('X '+Math.round(s.ship.x)+'   Y '+Math.round(s.ship.y),15,23);
+}
+function circle(x,y,r,color,alpha=1){g.globalAlpha=alpha;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.globalAlpha=1;}
+function glow(x,y,r,color,alpha=1){const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(1,'transparent');g.globalAlpha=alpha;g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);g.globalAlpha=1;}
+const demoStars=createStars(0x97a5b34);
+function background(s){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#030b17';g.fillRect(0,0,W,H);
+ const cam=s?s.camera:{x:260,y:-100};
+ const clouds=[{x:-950,y:-850,r:1120,color:'rgba(24,78,100,.26)'},{x:1900,y:-1120,r:1100,color:'rgba(100,45,100,.17)'},{x:130,y:940,r:900,color:'rgba(37,75,113,.19)'}];
+ for(const z of clouds){const x=W/2+z.x-cam.x,y=H/2+z.y-cam.y;if(x+z.r<0||x-z.r>W||y+z.r<0||y-z.r>H)continue;glow(x,y,z.r,z.color,1);}
+ const stars=s?s.starfield:demoStars;for(const st of stars){const x=W/2+(st.x-cam.x)*.92,y=H/2+(st.y-cam.y)*.92;if(x<-5||x>W+5||y<-5||y>H+5)continue;const flicker=.8+.2*Math.sin(renderFrame*.008+st.tw);circle(x,y,st.r,st.r>1.4?'#c1eaff':'#759db5',st.bright*flicker);}
+ if(!s){const px=W*.78,py=H*.45,pr=Math.min(W*.29,290);glow(px,py,pr*2,'rgba(27,122,160,.14)',1);const grad=g.createRadialGradient(px-pr*.35,py-pr*.35,pr*.2,px,py,pr);grad.addColorStop(0,'#276780');grad.addColorStop(.42,'#173c64');grad.addColorStop(1,'#09182a');g.fillStyle=grad;g.beginPath();g.arc(px,py,pr,0,TAU);g.fill();g.strokeStyle='#2c6a81';g.lineWidth=2;g.beginPath();g.ellipse(px,py,pr*1.6,pr*.32,-.29,0,TAU);g.stroke();}
+}
+function drawGrid(cam){const x0=cam.x-W/2-80,x1=cam.x+W/2+80,y0=cam.y-H/2-80,y1=cam.y+H/2+80;
+  g.lineWidth=.5;g.strokeStyle='rgba(69,136,161,.10)';g.beginPath();for(let x=Math.floor(x0/160)*160;x<x1;x+=160){g.moveTo(x,y0);g.lineTo(x,y1)}for(let y=Math.floor(y0/160)*160;y<y1;y+=160){g.moveTo(x0,y);g.lineTo(x1,y)}g.stroke();
+  g.strokeStyle='rgba(243,145,91,.22)';g.lineWidth=4;g.strokeRect(-LIMIT,-LIMIT,LIMIT*2,LIMIT*2);
+}
+function visible(a,extra=180){const c=game.camera;return Math.abs(a.x-c.x)<W/2+extra&&Math.abs(a.y-c.y)<H/2+extra;}
+function drawStation(){if(!game)return;const t=renderFrame*.008,r=92;glow(0,0,175,'rgba(52,210,235,.2)',1);
+ g.save();g.rotate(t*.06);g.strokeStyle='rgba(107,222,235,.5)';g.lineWidth=3;g.beginPath();g.arc(0,0,142,0,TAU);g.stroke();
+ for(let i=0;i<12;i++){const a=i*TAU/12;g.save();g.rotate(a);g.fillStyle=i%2?'#183a4e':'#245267';g.fillRect(104,-6,24,12);g.fillStyle='#86dfe8';g.fillRect(128,-2,12,4);g.restore()}
+ g.restore();
+ g.fillStyle='#0b1c30';g.strokeStyle='#527c8e';g.lineWidth=4;g.beginPath();for(let i=0;i<8;i++){const a=TAU*i/8+Math.PI/8;const x=Math.cos(a)*88,y=Math.sin(a)*88;if(i)g.lineTo(x,y);else g.moveTo(x,y)}g.closePath();g.fill();g.stroke();
+ g.strokeStyle='#92f3ff';g.lineWidth=2.5;g.beginPath();g.arc(0,0,69,t,Math.PI*1.1+t);g.stroke();
+ for(let i=0;i<6;i++){const a=i*TAU/6-t*.11,x=Math.cos(a)*51,y=Math.sin(a)*51;circle(x,y,7,'#66cdd7');circle(x,y,3,'#b3feff');}
+ g.fillStyle='#122d3c';g.beginPath();g.moveTo(-35,-22);g.lineTo(36,-22);g.lineTo(46,0);g.lineTo(36,22);g.lineTo(-36,22);g.lineTo(-46,0);g.closePath();g.fill();
+ g.fillStyle='#c6f8ff';g.textAlign='center';g.font='900 16px Consolas';g.fillText('ORBITA-09',0,-3);g.font='10px Consolas';g.fillStyle='#72c9da';g.fillText('SALVAGE DOCK',0,15);
+ g.textAlign='left';g.fillStyle='#b4dbe7';g.font='11px Consolas';g.fillText('E / DOCK',-34,117);
+}
+function drawAsteroid(a){if(!visible(a,100))return;g.save();g.translate(a.x,a.y);g.rotate(a.angle);glow(0,0,a.r*1.7,'rgba(49,92,104,.08)');
+ g.beginPath();for(let i=0;i<a.shape.length;i++){const ang=TAU*i/a.shape.length,r=a.r*a.shape[i],x=Math.cos(ang)*r,y=Math.sin(ang)*r;i===0?g.moveTo(x,y):g.lineTo(x,y);}g.closePath();g.fillStyle='#293c48';g.strokeStyle='#547180';g.lineWidth=1.4;g.fill();g.stroke();
+ g.strokeStyle='#63798b';g.lineWidth=1;g.beginPath();g.moveTo(-a.r*.35,-a.r*.4);g.lineTo(-a.r*.1,-a.r*.1);g.lineTo(-a.r*.24,a.r*.17);g.moveTo(a.r*.35,-a.r*.29);g.lineTo(a.r*.17,0);g.lineTo(a.r*.38,a.r*.22);g.stroke();g.restore();}
+function drawCargo(c){if(!visible(c,100))return;g.save();g.translate(c.x,c.y);g.rotate(c.angle);
+ const isCore=c.kind==='core';if(isCore)glow(0,0,80,'rgba(195,111,255,.21)');else glow(0,0,48,c.kind==='cell'?'rgba(255,179,95,.12)':'rgba(77,215,237,.1)');
+ g.strokeStyle=c.color;g.lineWidth=2.2;g.fillStyle=isCore?'#351e54':'#142d3e';
+ if(c.kind==='scrap'){
+  g.beginPath();g.moveTo(-17,-9);g.lineTo(-8,-17);g.lineTo(9,-12);g.lineTo(18,4);g.lineTo(4,18);g.lineTo(-16,12);g.closePath();g.fill();g.stroke();g.fillStyle='#9e6e4a';g.fillRect(-10,-4,17,8);g.fillStyle='#edc6a5';g.fillRect(8,0,5,6);
+ }else if(c.kind==='probe'){
+  g.fillRect(-12,-18,24,36);g.strokeRect(-12,-18,24,36);g.fillStyle='#1a6372';g.fillRect(-26,-10,12,21);g.fillRect(14,-10,12,21);g.fillStyle='#7cffed';g.fillRect(-5,-8,10,6);g.fillRect(-5,2,10,3);
+ }else if(c.kind==='cell'){
+  g.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6;const x=Math.cos(a)*22,y=Math.sin(a)*22;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill();g.stroke();glow(0,0,19,'rgba(255,198,78,.35)');circle(0,0,9,'#c3822e');circle(0,0,5,'#ffe7a1');
+ }else{
+  g.fillRect(-20,-18,40,36);g.strokeRect(-20,-18,40,36);g.strokeRect(-12,-11,24,22);g.fillStyle='#dcb6fb';g.font='bold 12px Consolas';g.textAlign='center';g.fillText('DATA',0,4);g.textAlign='left';for(let i=-1;i<=1;i++){circle(-23,i*11,3,'#dda0ff');circle(23,i*11,3,'#dda0ff');}
+ }
+ g.restore();
+ const d=C.dist(game.ship,c),range=225+game.profile.upgrades.tractor*65;
+ if(d<range&&!game.attached){g.strokeStyle='rgba(124,236,246,.78)';g.lineWidth=1;g.setLineDash([5,5]);g.beginPath();g.arc(c.x,c.y,c.r+12+Math.sin(renderFrame*.065)*3,0,TAU);g.stroke();g.setLineDash([]);}
+ if(d<260 || isCore&&C.stageFor(game.profile.delivered,game.profile.hasCore)===2){g.font='11px Consolas';g.textAlign='center';g.fillStyle=c.color;g.fillText(c.kind==='core'?'◈ DATA CORE · 390 ₡':c.label.toUpperCase()+' · '+c.price+' ₡',c.x,c.y-c.r-20);g.textAlign='left';}
+}
+function drawDrone(d){if(d.hp<=0||!visible(d))return;g.save();g.translate(d.x,d.y);g.rotate(d.a);glow(0,0,62,d.stun>0?'rgba(105,219,255,.17)':'rgba(245,57,81,.2)');g.fillStyle=d.stun>0?'#20465a':'#5a1c30';g.strokeStyle=d.stun>0?'#73daef':'#f86b82';g.lineWidth=2;
+ g.beginPath();g.moveTo(22,0);g.lineTo(-14,-17);g.lineTo(-10,0);g.lineTo(-14,17);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#7c273b';g.fillRect(-12,-24,10,12);g.fillRect(-12,12,10,12);circle(2,0,5,d.stun>0?'#74efff':'#ff7986');g.restore();
+ g.fillStyle='#482937';g.fillRect(d.x-21,d.y-35,42,3);g.fillStyle=d.stun>0?'#74eafa':'#ff7582';g.fillRect(d.x-21,d.y-35,42*Math.max(0,d.hp)/60,3);
+}
+function drawShip(sh){g.save();g.translate(sh.x,sh.y);g.rotate(sh.a);
+ const speed=Math.hypot(sh.vx,sh.vy),thrust=game?.mode==='playing'&&(keys.has('KeyW')||keys.has('ArrowUp'))&&sh.fuel>0;
+ if(thrust){glow(-24,0,58,'rgba(71,204,255,.3)');g.fillStyle='#6fefff';g.beginPath();g.moveTo(-23,-9);g.lineTo(-42-Math.random()*12,0);g.lineTo(-23,9);g.fill();}
+ if(sh.invuln>0&&Math.floor(renderFrame/5)%2){g.globalAlpha=.5;}
+ glow(0,0,52,'rgba(74,194,230,.12)');g.fillStyle='#0a2031';g.strokeStyle='#99e6f5';g.lineWidth=2;
+ g.beginPath();g.moveTo(27,0);g.lineTo(7,-11);g.lineTo(-12,-14);g.lineTo(-22,-8);g.lineTo(-22,8);g.lineTo(-12,14);g.lineTo(7,11);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#35748c';g.fillRect(-15,-14,12,28);g.fillStyle='#17536c';g.beginPath();g.moveTo(14,0);g.lineTo(0,-7);g.lineTo(-4,0);g.lineTo(0,7);g.closePath();g.fill();
+ g.fillStyle='#ffcf8c';g.fillRect(-19,-12,5,6);g.fillRect(-19,6,5,6);
+ g.fillStyle='#88ffcc';circle(2,-9,2);circle(2,9,2);g.fillStyle='#ebfcff';g.fillRect(14,-2,8,4);g.strokeStyle='#294d64';g.beginPath();g.moveTo(-12,0);g.lineTo(12,0);g.stroke();
+ g.restore();g.globalAlpha=1;
+ g.strokeStyle='rgba(115,226,243,.37)';g.lineWidth=1;g.beginPath();g.moveTo(sh.x,sh.y);g.lineTo(sh.x+sh.vx*.45,sh.y+sh.vy*.45);g.stroke();
+ if(speed>85){g.strokeStyle='#e9bb70a0';g.beginPath();g.arc(sh.x,sh.y,sh.r+12,sh.a-.4,sh.a+.4);g.stroke()}
+}
+function drawRope(s){const c=s.attached;if(!c)return;let a=s.ship,th=Math.min(1,s.beamTension/1500),pulse=Math.sin(renderFrame*.13)*2;
+ g.strokeStyle=th>.7?'rgba(255,178,110,.22)':'rgba(101,255,232,.22)';g.lineWidth=12;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(c.x,c.y);g.stroke();
+ g.strokeStyle=th>.7?'#ffb076':'#7dfff1';g.lineWidth=2.4;g.setLineDash([12,7]);g.lineDashOffset=-renderFrame*.9;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(c.x,c.y);g.stroke();g.setLineDash([]);
+ for(const ob of [a,c]){g.strokeStyle='#aefff4';g.lineWidth=1;g.beginPath();g.arc(ob.x,ob.y,ob===a?20:c.r+4,0,TAU);g.stroke();}
+}
+function drawParticles(s){for(const p of s.particles){if(!visible(p,30))continue;g.globalAlpha=Math.min(1,p.life/p.max);g.fillStyle=p.color;g.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);}g.globalAlpha=1;}
+function drawBullet(b){glow(b.x,b.y,17,'rgba(255,83,90,.18)');circle(b.x,b.y,3.8,'#ff7980');}
+function offscreenMark(target,label,color){if(!game)return;const dx=target.x-game.camera.x,dy=target.y-game.camera.y,rx=W/2-95,ry=H/2-87;
+ if(Math.abs(dx)<rx && Math.abs(dy)<ry)return;const t=Math.min(rx/Math.max(1,Math.abs(dx)),ry/Math.max(1,Math.abs(dy)));const x=W/2+dx*t,y=H/2+dy*t,ang=Math.atan2(dy,dx);
+ g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=color;g.beginPath();g.moveTo(12,0);g.lineTo(-8,-7);g.lineTo(-8,7);g.closePath();g.fill();g.restore();
+ g.fillStyle=color;g.font='11px Consolas';g.textAlign='center';g.fillText(label+' '+Math.round(Math.hypot(target.x-game.ship.x,target.y-game.ship.y))+'m',x,y-17);g.textAlign='left';}
+function render(){renderFrame++;const s=game;background(s);
+ if(!s)return;
+ g.save();g.translate(W/2-s.camera.x,H/2-s.camera.y);drawGrid(s.camera);
+ if(visible({x:0,y:0},250))drawStation();
+ for(const a of s.asteroids)drawAsteroid(a);for(const c of s.cargo)drawCargo(c);
+ for(const e of s.drones)drawDrone(e);for(const b of s.shots)drawBullet(b);
+ drawRope(s);drawParticles(s);drawShip(s.ship);
+ if(s.pulse>0){const r=(1-s.pulse)*300;g.strokeStyle=`rgba(105,234,255,${s.pulse*.9})`;g.lineWidth=2+(s.pulse*6);g.beginPath();g.arc(s.ship.x,s.ship.y,r,0,TAU);g.stroke();}
+ g.restore();
+ offscreenMark({x:0,y:0},'БАЗА','#ffcc79');
+ if(C.stageFor(s.profile.delivered,s.profile.hasCore)>=2&&!s.profile.hasCore)offscreenMark(s.blackbox,'DATA CORE','#daa4ff');
+ if(s.mode==='playing'&&renderFrame%7===0)updateHUD();
+}
+function frame(now){try{if(!last)last=now;let dt=Math.min(.1,(now-last)/1000);last=now;accumulator+=dt;let steps=0;while(accumulator>=1/60&&steps<6){update(1/60);accumulator-=1/60;steps++;}render();}catch(err){console.error('SALVAGE9 FRAME ERROR',err);if(game?.mode==='playing'){pauseMenu();notify('Ошибка симуляции: '+err.message,'danger');}}
+ requestAnimationFrame(frame);}
+if(new URLSearchParams(location.search).has('qa')){
+ window.S9_TEST={
+  start:(seed=1234567)=>initGame({version:1,seed,profile:C.initialProfile(),ship:{x:140,y:220,a:-Math.PI/2,hull:100,fuel:100,vx:0,vy:0},seconds:0}),
+  snapshot:()=>game?{mode:game.mode,x:game.ship.x,y:game.ship.y,hull:game.ship.hull,fuel:game.ship.fuel,speed:Math.hypot(game.ship.vx,game.ship.vy),credits:game.profile.credits,delivered:game.profile.delivered,hasCore:game.profile.hasCore,attached:game.attached?.id||null,stage:C.stageFor(game.profile.delivered,game.profile.hasCore),sectors:game.sectors.size,cargo:game.cargo.length,drones:game.drones.filter(x=>x.hp>0).length,seconds:game.seconds}:null,
+  moveTo:(x,y)=>{game.ship.x=x;game.ship.y=y;game.ship.vx=0;game.ship.vy=0;game.camera.x=x;game.camera.y=y;revealSectors();},
+  placeCargo:(x,y,kind='scrap')=>{const ty=C.SALVAGE_TYPES.find(t=>t.kind===kind)||C.SALVAGE_TYPES[0],id='QA:'+Math.random();game.cargo.push({id,kind:ty.kind,label:ty.label,price:ty.price,r:ty.radius,mass:ty.mass,color:ty.color,x,y,vx:0,vy:0,angle:0,spin:0,integrity:100});return id;},
+  pick:(id)=>{const c=game.cargo.find(v=>v.id===id);if(c)game.attached=c;return !!c;},
+  dock,undock,buy,emp,step:(n=1)=>{for(let i=0;i<n;i++)update(1/60);updateHUD()},rescue,save:saveGame,load:()=>initGame(loadLocal()),state:()=>game,
+  panel:()=>overlay.textContent,win:()=>game?.mode==='win',
+ };
+}
+intro();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

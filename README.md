@@ -7,12 +7,16 @@
 | [FPGA](FPGA/README.md) | [KonSol-RetroStation](FPGA/KonSol-RetroStation/README.md) | Перенесён исходный проект целиком, со всеми семью FPGA-профилями |
 | [MCU](MCU/README.md) | Snake, Arkanoid, Flappy Bird и другие микроконтроллерные игры | Каталог ссылок; перенос исходников отдельно |
 | [SBC](SBC/README.md) | Игры для одноплатных компьютеров | Зарезервировано |
-| [WEB](WEB/README.md) | BUBBLE-9, CONTRACT-9, SALVAGE-9 | Подготовлены папки; игровые пакеты ещё не импортированы |
+| [WEB](WEB/README.md) | BUBBLE-9, CONTRACT-9, SALVAGE-9 | Три автономные HTML-сборки импортированы; отдельные исходники и тесты ожидают переноса |
 | [WINDOWS](WINDOWS/README.md) | HELLSHIFT | Подготовлена папка; пакет ещё не импортирован |
+
+## Игровой портал
+
+[Открыть KONTAKTS GAMES](https://aidevelopersmonster.github.io/GAMES/) — BUBBLE-9, CONTRACT-9 и SALVAGE-9. Публикация браузерных игр использует существующий Pages workflow и не меняет FPGA-источники.
 
 ## FPGA console
 
-[Исходники WebUSB / Web Serial-консоли](FPGA/KonSol-RetroStation/docs/console/README.md). Публикация Pages через сохранённый workflow. До переименования репозитория URL: https://aidevelopersmonster.github.io/KonSol-RetroStation/console/ . После переименования ожидается новый URL https://aidevelopersmonster.github.io/GAMES/console/ — проверить развёртывание отдельно.
+[Исходники WebUSB / Web Serial-консоли](FPGA/KonSol-RetroStation/docs/console/README.md). Публикация Pages через сохранённый workflow. Адрес консоли после переименования: https://aidevelopersmonster.github.io/GAMES/console/ . Доступность зависит от развёртывания Pages.
 
 ## Правила хранения
 
