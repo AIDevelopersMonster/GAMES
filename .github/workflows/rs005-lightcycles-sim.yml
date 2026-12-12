@@ -2,12 +2,12 @@ name: RS-005 LIGHT CYCLES RTL simulation
 on:
   pull_request:
     paths:
-      - 'games/lightcycles-rgb/**'
+      - 'FPGA/KonSol-RetroStation/games/lightcycles-rgb/**'
       - '.github/workflows/rs005-lightcycles-sim.yml'
   push:
     branches: [main]
     paths:
-      - 'games/lightcycles-rgb/**'
+      - 'FPGA/KonSol-RetroStation/games/lightcycles-rgb/**'
       - '.github/workflows/rs005-lightcycles-sim.yml'
   workflow_dispatch:
 permissions:
@@ -16,6 +16,9 @@ jobs:
   iverilog:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: FPGA/KonSol-RetroStation
     steps:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog

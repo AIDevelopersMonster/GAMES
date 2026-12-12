@@ -1,3 +1,6 @@
-# FPGA local bench evidence, never publish unreviewed personal machine logs.
+# Local test data and generated output
 acceptance-local/
 *.tmp
+node_modules/
+__pycache__/
+_site/

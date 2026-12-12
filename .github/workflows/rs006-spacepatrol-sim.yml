@@ -2,13 +2,13 @@ name: RS-006 SPACE PATROL RTL simulation
 on:
   pull_request:
     paths:
-      - 'games/spacepatrol-rgb/**'
-      - '.github/workflows/rs005-spacepatrol-sim.yml'
+      - 'FPGA/KonSol-RetroStation/games/spacepatrol-rgb/**'
+      - '.github/workflows/rs006-spacepatrol-sim.yml'
   push:
     branches: [main]
     paths:
-      - 'games/spacepatrol-rgb/**'
-      - '.github/workflows/rs005-spacepatrol-sim.yml'
+      - 'FPGA/KonSol-RetroStation/games/spacepatrol-rgb/**'
+      - '.github/workflows/rs006-spacepatrol-sim.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,9 @@ jobs:
   iverilog:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: FPGA/KonSol-RetroStation
     steps:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog

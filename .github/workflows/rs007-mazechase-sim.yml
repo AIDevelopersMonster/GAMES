@@ -2,12 +2,12 @@ name: RS-007 MAZE CHASE RTL simulation
 on:
   pull_request:
     paths:
-      - 'games/mazechase-rgb/**'
+      - 'FPGA/KonSol-RetroStation/games/mazechase-rgb/**'
       - '.github/workflows/rs007-mazechase-sim.yml'
   push:
     branches: [main]
     paths:
-      - 'games/mazechase-rgb/**'
+      - 'FPGA/KonSol-RetroStation/games/mazechase-rgb/**'
       - '.github/workflows/rs007-mazechase-sim.yml'
   workflow_dispatch:
 permissions:
@@ -16,6 +16,9 @@ jobs:
   iverilog:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: FPGA/KonSol-RetroStation
     steps:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog

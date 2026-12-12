@@ -2,12 +2,12 @@ name: RS-008 MINI TD RTL simulation
 on:
   pull_request:
     paths:
-      - 'games/minitd-rgb/**'
+      - 'FPGA/KonSol-RetroStation/games/minitd-rgb/**'
       - '.github/workflows/rs008-minitd-sim.yml'
   push:
     branches: [main]
     paths:
-      - 'games/minitd-rgb/**'
+      - 'FPGA/KonSol-RetroStation/games/minitd-rgb/**'
       - '.github/workflows/rs008-minitd-sim.yml'
   workflow_dispatch:
 permissions:
@@ -16,6 +16,9 @@ jobs:
   iverilog:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: FPGA/KonSol-RetroStation
     steps:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog
