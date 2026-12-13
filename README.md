@@ -7,12 +7,12 @@
 | [FPGA](FPGA/README.md) | [KonSol-RetroStation](FPGA/KonSol-RetroStation/README.md) | Перенесён исходный проект целиком, со всеми семью FPGA-профилями |
 | [MCU](MCU/README.md) | Snake, Arkanoid, Flappy Bird и другие микроконтроллерные игры | Каталог ссылок; перенос исходников отдельно |
 | [SBC](SBC/README.md) | Игры для одноплатных компьютеров | Зарезервировано |
-| [WEB](WEB/README.md) | BUBBLE-9, CONTRACT-9, SALVAGE-9, SET-9, SET-9 Factory | Пять автономных HTML-сборок; SET-9 Factory — исследовательская образовательная игра |
+| [WEB](WEB/README.md) | BUBBLE-9, CONTRACT-9, SALVAGE-9, SET-9, SET-9 Factory, MARBLE FACTORY | Шесть автономных HTML-сборок; MARBLE FACTORY — минимальный образовательный прототип |
 | [WINDOWS](WINDOWS/README.md) | HELLSHIFT | Подготовлена папка; пакет ещё не импортирован |
 
 ## Игровой портал
 
-[Открыть KONTAKTS GAMES](https://aidevelopersmonster.github.io/GAMES/) — BUBBLE-9, CONTRACT-9, SALVAGE-9, SET-9 и SET-9 Factory. Публикация браузерных игр использует существующий Pages workflow и не меняет FPGA-источники.
+[Открыть KONTAKTS GAMES](https://aidevelopersmonster.github.io/GAMES/) — BUBBLE-9, CONTRACT-9, SALVAGE-9, SET-9, SET-9 Factory и MARBLE FACTORY. Публикация браузерных игр использует существующий Pages workflow и не меняет FPGA-источники.
 
 ## FPGA console
 

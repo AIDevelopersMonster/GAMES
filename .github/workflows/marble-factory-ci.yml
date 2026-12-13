@@ -1,0 +1,34 @@
+name: MARBLE FACTORY core and reproducible build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'WEB/MARBLE-FACTORY/**'
+      - '.github/workflows/marble-factory-ci.yml'
+  pull_request:
+    paths:
+      - 'WEB/MARBLE-FACTORY/**'
+      - '.github/workflows/marble-factory-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: WEB/MARBLE-FACTORY
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test membership and partitions
+        run: |
+          node --check src/core.js
+          node --check src/ui.js
+          node tests/core.test.js
+      - name: Verify identical autonomous HTML
+        run: |
+          python3 build.py
+          git diff --exit-code -- index.html
