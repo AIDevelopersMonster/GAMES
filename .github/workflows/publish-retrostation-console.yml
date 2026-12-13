@@ -74,7 +74,7 @@ jobs:
           mkdir -p _site/console/vendor _site/console/firmware _site/data
           cp -a docs/console/. _site/console/
           cp ../../WEB/index.html _site/index.html
-          for game in BUBBLE-9 CONTRACT-9 SALVAGE-9 SET-9 SET-9-FACTORY MARBLE-FACTORY; do
+          for game in BUBBLE-9 CONTRACT-9 SALVAGE-9 SET-9 SET-9-FACTORY MARBLE-FACTORY MARBLE-FACTORY-V02; do
             mkdir -p "_site/web/$game"
             cp "../../WEB/$game/index.html" "_site/web/$game/index.html"
             test -s "_site/web/$game/index.html"
