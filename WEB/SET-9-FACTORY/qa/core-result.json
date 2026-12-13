@@ -1,0 +1,9 @@
+{
+  "formulaCases": 3182,
+  "truthRows": 50912,
+  "scenarios": 900,
+  "partitionChecks": 5800,
+  "productionBatches": 1600,
+  "conflictWitnesses": 9100,
+  "status": "PASS"
+}

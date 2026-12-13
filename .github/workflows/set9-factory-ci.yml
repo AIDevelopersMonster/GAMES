@@ -1,0 +1,34 @@
+name: SET-9 Factory core and reproducible build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'WEB/SET-9-FACTORY/**'
+      - '.github/workflows/set9-factory-ci.yml'
+  pull_request:
+    paths:
+      - 'WEB/SET-9-FACTORY/**'
+      - '.github/workflows/set9-factory-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: WEB/SET-9-FACTORY
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify formulas, partitions, diagnosis and independent flows
+        run: |
+          node --check src/core.js
+          node --check src/ui.js
+          node tests/core.test.js
+      - name: Verify published HTML exactly matches rebuilt sources
+        run: |
+          python3 build.py
+          cmp index.html dist/SET-9_Factory.html

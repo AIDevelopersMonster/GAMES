@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict');const G=require('../src/core.js');
+// Independent parser for the displayed Boolean set formulas, including unary complement.
+function formulaValue(s,p){let tokens=s.match(/[ABCD∅U¬∪∩∖△()]/gu)||[],pos=0;assert.equal(tokens.join(''),s.replace(/\s/g,''),'unrecognized formula');function unary(){let c=tokens[pos++];if(c==='¬')return !unary();if(c==='('){let v=union();assert.equal(tokens[pos++],')');return v;}if(c==='∅')return false;if(c==='U')return true;assert('ABCD'.includes(c));return !!(p&(1<<'ABCD'.indexOf(c)));}function product(){let x=unary();while(['∩','∖'].includes(tokens[pos])){let op=tokens[pos++],y=unary();x=op==='∩'?x&&y:x&&!y;}return x;}function union(){let x=product();while(['∪','△'].includes(tokens[pos])){let op=tokens[pos++],y=product();x=op==='∪'?x||y:x!==y;}return x;}let res=union();assert.equal(pos,tokens.length);return res;}
+let formulaCases=0,truthRows=0;
+function testFormula(indices,m){let n=1<<indices.length,gates=Array.from({length:n},(_,i)=>!!(m&(1<<i))),f=G.minFormula(gates,indices);assert.equal(f.mask,m);for(let p=0;p<16;p++){let q=indices.reduce((v,i,j)=>v|(((p>>i)&1)<<j),0);assert.equal(formulaValue(f.formula,p),gates[q],`${indices}: ${m} ${f.formula} p=${p}`);truthRows++;}formulaCases++;}
+for(let featureMask=0;featureMask<16;featureMask++){let ids=[0,1,2,3].filter(i=>featureMask&(1<<i));if(ids.length<4)for(let m=0;m<1<<(1<<ids.length);m++)testFormula(ids,m);}
+// All individual minterms, complements, alternating masks, plus 2,048 deterministic four-input tables.
+let seed=7919;let masks=new Set([0,65535,0x6996,0x9669,0xAAAA,0xCCCC,0xF0F0,0xFF00]);for(let i=0;i<16;i++){masks.add(1<<i);masks.add(65535^(1<<i));}for(let i=0;i<2048;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;masks.add(seed>>>16);}for(let m of masks)testFormula([0,1,2,3],m);
+let scenarios=0,partitionChecks=0,productionBatches=0,conflictWitnesses=0;
+for(let l of G.levels.filter(l=>!l.lab))for(let v=0;v<100;v++){
+ let sample=G.makeObjects(l,v),n=1<<l.k;assert.equal(new Set(sample.map(o=>o.p)).size,n);assert.equal(new Set(sample.map(o=>o.id)).size,sample.length);
+ for(let fm=0;fm<n;fm++){let ids=Array.from({length:l.k},(_,i)=>i).filter(i=>fm&(1<<i));let groups=G.classify(sample,ids);assert.equal(groups.length,1<<ids.length);let flat=groups.flatMap(g=>g.ids);assert.equal(flat.length,sample.length);assert.equal(new Set(flat).size,sample.length);for(let g of groups){assert.equal(g.targetIds.length+g.otherIds.length,g.ids.length);if(g.status==='mixed'){let a=sample.find(o=>o.id===g.targetIds[0]),b=sample.find(o=>o.id===g.otherIds[0]);assert(a.target&&!b.target);for(let i of ids)assert.equal(G.bit(a.p,i),G.bit(b.p,i));conflictWitnesses++;}}let rec=G.recommended(groups);if(rec){let result=G.evaluate(sample,ids,rec);assert.equal(result.fp+result.fn,0);if(!l.audit)for(let b=0;b<2;b++){let data=G.makeObjects(l,v*5+10000+b,true),run=G.evaluate(data,ids,rec);assert.equal(run.fp+run.fn,0);assert.equal(run.tp+run.tn,data.length);productionBatches++;}}else assert(groups.some(g=>g.status==='mixed'));if(fm===n-1)assert.equal(rec===null,!!l.audit);partitionChecks++;}
+ // Changing labels on a stream cannot change machine routes, only score. Test all valid route tables for the complete level on 2-bit or fewer.
+ if(!l.audit&&l.k<=2){let ids=Array.from({length:l.k},(_,i)=>i),gates=G.recommended(G.classify(sample,ids));let data=G.makeObjects(l,v+999,true);let a=G.evaluate(data,ids,gates);let b=G.evaluate(data.map(o=>({...o,target:!o.target})),ids,gates);assert.deepEqual(a.records.map(o=>o.route),b.records.map(o=>o.route));assert.equal(b.fp,a.tp);assert.equal(b.fn,a.tn);}
+ scenarios++;
+}
+// Hidden-feature contracts must not be solvable before relevant new sensor is used.
+for(let i of [2,6,8]){let l=G.levels[i-1],s=G.makeObjects(l,0),ids=Array.from({length:l.k-1},(_,j)=>j);assert.equal(G.recommended(G.classify(s,ids)),null);}
+console.log(JSON.stringify({formulaCases,truthRows,scenarios,partitionChecks,productionBatches,conflictWitnesses,status:'PASS'},null,2));
